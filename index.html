@@ -168,7 +168,7 @@
         const svgRaw = ICONS_SVG[type] || ICONS_SVG.unknown;
         const rot = (type === 'kab') ? 0 : angle;
         const html = `<div style="transform: rotate(${rot}deg); width:24px; height:24px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.8));">${svgRaw}</div>`;
-        return L.divIcon({ html: html, className: '', iconSize:, iconAnchor: [12, 12] });
+        return L.divIcon({ html: html, className: '', iconSize: new L.Point(24, 24), iconAnchor: [12, 12] });
     }
 
     function updateMapFromData() {
