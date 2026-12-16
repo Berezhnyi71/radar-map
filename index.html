@@ -19,18 +19,18 @@
         }
         .hud-left { display: flex; flex-direction: column; gap: 8px; }
         .status-badge {
-            align-self: flex-start; background: rgba(30, 34, 40, 0.88);
+            align-self: flex-start; background: rgba(24, 27, 32, 0.9);
             padding: 5px 10px; border-radius: 8px; font-size: 12px; color: #9ba3af;
             border: 1px solid rgba(255,255,255,0.08);
         }
         .counters-bar { display: flex; gap: 6px; flex-wrap: wrap; }
         .counter-pill {
-            background: rgba(30, 34, 40, 0.92); padding: 6px 10px; border-radius: 10px;
+            background: rgba(24, 27, 32, 0.92); padding: 6px 10px; border-radius: 10px;
             font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px;
             border: 1px solid rgba(255,255,255,0.1);
         }
         .legend-btn {
-            pointer-events: auto; background: rgba(30, 34, 40, 0.92); color: #fff;
+            pointer-events: auto; background: rgba(24, 27, 32, 0.92); color: #fff;
             border: 1px solid rgba(255,255,255,0.15); width: 36px; height: 36px;
             border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
@@ -125,13 +125,42 @@
         document.getElementById('legend-modal').classList.toggle('open');
     }
 
-    const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([48.5, 31.3], 6);
+    const urlParams = new URLSearchParams(window.location.search);
+    const startLat = parseFloat(urlParams.get('lat')) || 48.5;
+    const startLon = parseFloat(urlParams.get('lon')) || 31.3;
+    const startZoom = parseInt(urlParams.get('z')) || 6;
 
+    const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([startLat, startLon], startZoom);
+
+    // 1. Базовая темная подложка с дорогами, границами и подписями городов/сёл при приближении
+    const tileHost = "basemaps." + "cartocdn.com";
+    L.tileLayer(`https://{s}.${tileHost}/dark_nolabels/{z}/{x}/{y}{r}.png`, {
+        subdomains: 'abcd',
+        maxZoom: 18
+    }).addTo(map);
+
+    // 2. Четкие контуры областей Украины поверх подложки
     if (typeof ukraineGeoData !== 'undefined') {
         L.geoJSON(ukraineGeoData, {
-            style: () => ({ fillColor: '#23272e', weight: 1, opacity: 1, color: '#363c46', fillOpacity: 0.95 })
+            style: () => ({
+                fillColor: 'transparent',
+                weight: 1.3,
+                opacity: 0.75,
+                color: '#4b5563'
+            })
         }).addTo(map);
     }
+
+    // 3. Слой подписей городов и сёл (автоматически детализируется при приближении)
+    map.createPane('labels');
+    map.getPane('labels').style.zIndex = 450;
+    map.getPane('labels').style.pointerEvents = 'none';
+
+    L.tileLayer(`https://{s}.${tileHost}/dark_only_labels/{z}/{x}/{y}{r}.png`, {
+        subdomains: 'abcd',
+        pane: 'labels',
+        maxZoom: 18
+    }).addTo(map);
 
     let markersLayer = L.layerGroup().addTo(map);
 
@@ -177,6 +206,5 @@
     updateMapFromData();
     setInterval(updateMapFromData, 5000);
 </script>
-
 </body>
 </html>
