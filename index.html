@@ -125,7 +125,6 @@
         ['fast', 'Швидкісна ціль'], ['kab', 'КАБ'],
         ['unknown', 'Невідома ціль']
     ];
-
     const legendContainer = document.getElementById('legend-items-container');
     LEGEND_LIST.forEach(([key, title]) => {
         legendContainer.innerHTML += `<div class="legend-item"><div class="legend-icon-box">${ICONS_SVG[key]}</div><span>${title}</span></div>`;
@@ -177,23 +176,39 @@
 
     function applyAlertColors(alertsDict) {
         if (!oblastsLayer || !alertsDict) return;
-        const colorMap = {
-            red: '#ef4444',
-            yellow: '#eab308',
-            purple: '#a855f7'
+        const colorMap = { red: '#ef4444', yellow: '#eab308', purple: '#a855f7' };
+        const enMap = {
+            'Київська': ['kyiv', 'kiev'], 'Київ': ['kyiv city', 'kiev city', 'kyiv'],
+            'Харківська': ['kharkiv', 'kharkov'], 'Дніпропетровська': ['dnipropetrovsk', 'dnipro'],
+            'Одеська': ['odesa', 'odessa'], 'Запорізька': ['zaporizhzhia', 'zaporizhia'],
+            'Львівська': ['lviv'], 'Полтавська': ['poltava'],
+            'Миколаївська': ['mykolaiv', 'nikolaev'], 'Херсонська': ['kherson'],
+            'Сумська': ['sumy'], 'Чернігівська': ['chernihiv'],
+            'Черкаська': ['cherkasy'], 'Вінницька': ['vinnytsia'],
+            'Житомирська': ['zhytomyr'], 'Хмельницька': ['khmelnytskyi'],
+            'Рівненська': ['rivne'], 'Волинська': ['volyn'],
+            'Тернопільська': ['ternopil'], 'Івано-Франківська': ['ivano-frankivsk'],
+            'Закарпатська': ['zakarpattia', 'transcarpathia'], 'Чернівецька': ['chernivtsi'],
+            'Кіровоградська': ['kirovohrad', 'kropyvnytskyi'],
+            'Донецька': ['donetsk'], 'Луганська': ['luhansk'],
+            'Крим': ['crimea', 'krym']
         };
+
         oblastsLayer.eachLayer(layer => {
             const props = layer.feature.properties || {};
-            const regionName = props.name || props.NAME_1 || props.title || '';
+            const regionName = (props.name || props.NAME_1 || props.title || props.shapeName || '').toLowerCase();
             let matchedColor = null;
-            for (const [obKey, level] of Object.entries(alertsDict)) {
-                if (regionName.toLowerCase().includes(obKey.toLowerCase())) {
+
+            for (const [uaName, level] of Object.entries(alertsDict)) {
+                const variants = [uaName.toLowerCase(), ...(enMap[uaName] || [])];
+                if (variants.some(v => regionName.includes(v))) {
                     matchedColor = colorMap[level];
                     break;
                 }
             }
+
             if (matchedColor) {
-                layer.setStyle({ fillColor: matchedColor, fillOpacity: 0.32, color: matchedColor });
+                layer.setStyle({ fillColor: matchedColor, fillOpacity: 0.35, color: matchedColor });
             } else {
                 layer.setStyle({ fillColor: 'transparent', fillOpacity: 0, color: '#6b7280' });
             }
